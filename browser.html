@@ -2,150 +2,52 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SG Browser</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; font-family: "Noto Sans Bengali", Arial, sans-serif; background: #f1f1f1; overflow: hidden; }
-  #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
-  header { background: #00796b; color: #fff; padding: 8px 10px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-  .navbtn { background: rgba(255,255,255,0.15); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; flex-shrink: 0; }
-  .navbtn:active { background: rgba(255,255,255,0.3); }
-  .brand { font-size: 16px; font-weight: 700; margin-right: 4px; white-space: nowrap; }
-  #addressBar { flex: 1; min-width: 0; height: 36px; border: none; border-radius: 18px; padding: 0 14px; font-size: 14px; outline: none; }
-  #goBtn { background: #004d40; border: none; color: #fff; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 14px; font-weight: 700; flex-shrink: 0; }
-  #goBtn:active { background: #00332b; }
-  main { flex: 1; min-height: 0; position: relative; }
-  #homeScreen, #resultsScreen { position: absolute; inset: 0; }
-  #homeScreen { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: #fff; }
-  .home-title { font-size: 40px; font-weight: 700; color: #00796b; margin-bottom: 24px; letter-spacing: -1px; }
-  .search-box { width: 100%; max-width: 420px; display: flex; gap: 8px; margin-bottom: 30px; }
-  #homeSearchInput { flex: 1; height: 44px; border-radius: 22px; border: 1px solid #ccc; padding: 0 16px; font-size: 15px; outline: none; }
-  #homeSearchInput:focus { border-color: #00796b; }
-  #homeSearchBtn { background: #00796b; color: #fff; border: none; height: 44px; padding: 0 20px; border-radius: 22px; font-size: 15px; font-weight: 700; }
-  #homeSearchBtn:active { background: #004d40; }
-  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; width: 100%; max-width: 380px; }
-  .tile { background: #f1f1f1; border-radius: 12px; padding: 16px 8px; text-align: center; font-size: 13px; color: #333; display: flex; flex-direction: column; align-items: center; gap: 6px; border: none; }
-  .tile:active { background: #e0e0e0; }
-  .tile-icon { width: 34px; height: 34px; border-radius: 50%; background: #00796b; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
-  #resultsScreen { display: none; background: #fff; }
-  #resultFrame { width: 100%; height: 100%; border: none; display: block; }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+:root{color-scheme:dark;--bg:#0b0f17;--bar:#1c212d;--text:#fff;--muted:#a3a9b8;--cyan:#00f0ff;--violet:#8a3cff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:Syne,sans-serif}
+header{display:flex;gap:12px;align-items:center;padding:14px;background:var(--bar)}
+header b{color:var(--cyan);font-size:22px}
+input{flex:1;min-width:0;padding:13px 18px;border-radius:30px;border:1px solid #444b5a;background:var(--bg);color:var(--text);font-size:16px}
+button{font:700 15px Syne,sans-serif;cursor:pointer;color:var(--text)}
+.go{border:0;border-radius:30px;padding:13px 20px;background:linear-gradient(45deg,var(--cyan),var(--violet))}
+main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.logo{width:min(260px,70vw);filter:drop-shadow(0 0 22px rgba(138,60,255,.6))}
+#panel{width:100%;max-width:480px}
+.item{display:block;padding:12px;margin:8px 0;background:var(--bar);border-radius:10px;color:var(--text);text-decoration:none;overflow-wrap:anywhere}
+.clear{background:#2a1344;border:1px solid var(--violet);border-radius:8px;padding:12px 18px}
+p{color:var(--muted)}
+nav{display:flex;background:var(--bar)}
+nav button{flex:1;background:none;border:0;padding:20px;color:var(--muted)}
 </style>
 </head>
 <body>
-<div id="app">
-  <header>
-    <button class="navbtn" id="backBtn" aria-label="পেছনে যান">&#8592;</button>
-    <button class="navbtn" id="homeBtn" aria-label="হোম">&#8962;</button>
-    <span class="brand">SG</span>
-    <input id="addressBar" type="text" placeholder="সার্চ করুন বা ঠিকানা লিখুন" autocomplete="off">
-    <button id="goBtn">যান</button>
-  </header>
-  <main>
-    <section id="homeScreen">
-      <div class="home-title">SG Browser</div>
-      <div class="search-box">
-        <input id="homeSearchInput" type="text" placeholder="সার্চ করুন বা ঠিকানা লিখুন" autocomplete="off">
-        <button id="homeSearchBtn">সার্চ করুন</button>
-      </div>
-      <div class="tiles">
-        <button class="tile" data-url="https://html.duckduckgo.com/html/?q=news"><span class="tile-icon">খ</span>খবর</button>
-        <button class="tile" data-url="https://html.duckduckgo.com/html/?q=weather"><span class="tile-icon">আ</span>আবহাওয়া</button>
-        <button class="tile" data-url="https://html.duckduckgo.com/html/?q=wikipedia"><span class="tile-icon">উ</span>উইকিপিডিয়া</button>
-        <button class="tile" data-url="https://html.duckduckgo.com/html/?q=youtube"><span class="tile-icon">ভি</span>ভিডিও</button>
-      </div>
-    </section>
-    <section id="resultsScreen">
-      <iframe id="resultFrame" title="ব্রাউজার ফলাফল"></iframe>
-    </section>
-  </main>
-</div>
+<header>
+  <b>SG</b>
+  <input id="q" type="search" enterkeyhint="search" placeholder="সার্চ করুন বা লিংক লিখুন" aria-label="সার্চ">
+  <button class="go" id="go">GO</button>
+</header>
+<main>
+  <svg class="logo" viewBox="0 0 240 140" role="img" aria-label="SG">
+    <defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="220" y2="0">
+      <stop offset="0" stop-color="#00f0ff"/><stop offset="1" stop-color="#8a3cff"/>
+    </linearGradient></defs>
+    <g fill="none" stroke="url(#g)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M96 38C86 22 34 18 32 46C30 72 98 64 96 94C94 124 40 122 28 102"/>
+      <path d="M200 40C176 14 122 24 122 70C122 124 204 128 204 76H170"/>
+    </g>
+  </svg>
+  <h1>Welcome to SG Browser</h1>
+  <div id="panel"></div>
+</main>
+<nav>
+  <button id="home">Home</button>
+  <button id="history">History</button>
+  <button id="settings">Settings</button>
+</nav>
 <script>
-  var homeScreen = document.getElementById("homeScreen");
-  var resultsScreen = document.getElementById("resultsScreen");
-  var resultFrame = document.getElementById("resultFrame");
-  var addressBar = document.getElementById("addressBar");
-  var homeSearchInput = document.getElementById("homeSearchInput");
-  var history = [];
-
-  function looksLikeUrl(text) {
-    var t = text.trim();
-    if (/^https?:\/\//i.test(t)) return true;
-    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(t) && t.indexOf(" ") === -1) return true;
-    return false;
-  }
-
-  function resolveUrl(text) {
-    var t = text.trim();
-    if (!t) return null;
-    if (looksLikeUrl(t)) {
-      return /^https?:\/\//i.test(t) ? t : "https://" + t;
-    }
-    return "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(t);
-  }
-
-  function openUrl(url, push) {
-    if (!url) return;
-    if (push !== false) history.push(url);
-    resultFrame.src = url;
-    homeScreen.style.display = "none";
-    resultsScreen.style.display = "block";
-    addressBar.value = url;
-  }
-
-  function goHome() {
-    resultsScreen.style.display = "none";
-    homeScreen.style.display = "flex";
-    addressBar.value = "";
-    homeSearchInput.value = "";
-    homeSearchInput.focus();
-  }
-
-  document.getElementById("goBtn").addEventListener("click", function () {
-    var url = resolveUrl(addressBar.value);
-    if (url) openUrl(url, true);
-  });
-  addressBar.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-      var url = resolveUrl(addressBar.value);
-      if (url) openUrl(url, true);
-    }
-  });
-
-  document.getElementById("homeSearchBtn").addEventListener("click", function () {
-    var url = resolveUrl(homeSearchInput.value);
-    if (url) openUrl(url, true);
-  });
-  homeSearchInput.addEventListener("keydown", function (e) {
-    if (e.key === "Enter") {
-      var url = resolveUrl(homeSearchInput.value);
-      if (url) openUrl(url, true);
-    }
-  });
-
-  var tiles = document.querySelectorAll(".tile");
-  for (var i = 0; i < tiles.length; i++) {
-    tiles[i].addEventListener("click", function () {
-      openUrl(this.getAttribute("data-url"), true);
-    });
-  }
-
-  document.getElementById("homeBtn").addEventListener("click", function () {
-    history = [];
-    goHome();
-  });
-
-  document.getElementById("backBtn").addEventListener("click", function () {
-    if (history.length > 1) {
-      history.pop();
-      var prev = history[history.length - 1];
-      openUrl(prev, false);
-    } else {
-      history = [];
-      goHome();
-    }
-  });
-</script>
-</body>
-</html>
+const q = document.getElementById('q');
+const panel = document.getElementByI
