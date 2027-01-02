@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SG Browser</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: sans-serif; height:100vh; display:flex; flex-direction:column; }
+  header { background:#00796b; color:#fff; padding:10px 14px; font-size:18px; font-weight:bold; }
+  .bar { display:flex; gap:6px; padding:8px; background:#f1f1f1; }
+  .bar input { flex:1; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:14px; }
+  .bar button { padding:8px 12px; border:none; border-radius:6px; background:#00796b; color:#fff; font-size:14px; }
+  .nav { display:flex; gap:6px; padding:6px 8px; background:#fafafa; }
+  .nav button { flex:1; padding:8px; border:none; border-radius:6px; background:#e0f2f1; color:#00796b; font-size:14px; }
+  iframe { flex:1; width:100%; border:none; }
+</style>
+</head>
+<body>
+<header>SG Browser</header>
+<div class="bar">
+  <input id="addr" type="text" placeholder="ঠিকানা লিখুন বা সার্চ করুন">
+  <button onclick="go()">যান</button>
+</div>
+<div class="nav">
+  <button onclick="frame.history.back()">পিছনে</button>
+  <button onclick="goHome()">হোম</button>
+</div>
+<iframe id="frame" name="frame" src="https://www.google.com/webhp?igu=1"></iframe>
+<script>
+function isURL(s) {
+  return /^https?:\/\//i.test(s) || /^[\w-]+\.[a-z]{2,}(\/\S*)?$/i.test(s);
+}
+function go() {
+  var v = document.getElementById("addr").value.trim();
+  if (!v) return;
+  var url;
+  if (isURL(v)) {
+    url = /^https?:\/\//i.test(v) ? v : "https://" + v;
+  } else {
+    url = "https://www.google.com/search?igu=1&q=" + encodeURIComponent(v);
+  }
+  document.getElementById("frame").src = url;
+}
+function goHome() {
+  document.getElementById("frame").src = "https://www.google.com/webhp?igu=1";
+  document.getElementById("addr").value = "";
+}
+</script>
+</body>
+</html>
