@@ -2,50 +2,150 @@
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>SG Browser</title>
 <style>
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: sans-serif; height:100vh; display:flex; flex-direction:column; }
-  header { background:#00796b; color:#fff; padding:10px 14px; font-size:18px; font-weight:bold; }
-  .bar { display:flex; gap:6px; padding:8px; background:#f1f1f1; }
-  .bar input { flex:1; padding:8px; border-radius:6px; border:1px solid #ccc; font-size:14px; }
-  .bar button { padding:8px 12px; border:none; border-radius:6px; background:#00796b; color:#fff; font-size:14px; }
-  .nav { display:flex; gap:6px; padding:6px 8px; background:#fafafa; }
-  .nav button { flex:1; padding:8px; border:none; border-radius:6px; background:#e0f2f1; color:#00796b; font-size:14px; }
-  iframe { flex:1; width:100%; border:none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; font-family: "Noto Sans Bengali", Arial, sans-serif; background: #f1f1f1; overflow: hidden; }
+  #app { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+  header { background: #00796b; color: #fff; padding: 8px 10px; display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+  .navbtn { background: rgba(255,255,255,0.15); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 18px; flex-shrink: 0; }
+  .navbtn:active { background: rgba(255,255,255,0.3); }
+  .brand { font-size: 16px; font-weight: 700; margin-right: 4px; white-space: nowrap; }
+  #addressBar { flex: 1; min-width: 0; height: 36px; border: none; border-radius: 18px; padding: 0 14px; font-size: 14px; outline: none; }
+  #goBtn { background: #004d40; border: none; color: #fff; height: 36px; padding: 0 14px; border-radius: 18px; font-size: 14px; font-weight: 700; flex-shrink: 0; }
+  #goBtn:active { background: #00332b; }
+  main { flex: 1; min-height: 0; position: relative; }
+  #homeScreen, #resultsScreen { position: absolute; inset: 0; }
+  #homeScreen { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; overflow-y: auto; background: #fff; }
+  .home-title { font-size: 40px; font-weight: 700; color: #00796b; margin-bottom: 24px; letter-spacing: -1px; }
+  .search-box { width: 100%; max-width: 420px; display: flex; gap: 8px; margin-bottom: 30px; }
+  #homeSearchInput { flex: 1; height: 44px; border-radius: 22px; border: 1px solid #ccc; padding: 0 16px; font-size: 15px; outline: none; }
+  #homeSearchInput:focus { border-color: #00796b; }
+  #homeSearchBtn { background: #00796b; color: #fff; border: none; height: 44px; padding: 0 20px; border-radius: 22px; font-size: 15px; font-weight: 700; }
+  #homeSearchBtn:active { background: #004d40; }
+  .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; width: 100%; max-width: 380px; }
+  .tile { background: #f1f1f1; border-radius: 12px; padding: 16px 8px; text-align: center; font-size: 13px; color: #333; display: flex; flex-direction: column; align-items: center; gap: 6px; border: none; }
+  .tile:active { background: #e0e0e0; }
+  .tile-icon { width: 34px; height: 34px; border-radius: 50%; background: #00796b; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 700; }
+  #resultsScreen { display: none; background: #fff; }
+  #resultFrame { width: 100%; height: 100%; border: none; display: block; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
 </style>
 </head>
 <body>
-<header>SG Browser</header>
-<div class="bar">
-  <input id="addr" type="text" placeholder="ঠিকানা লিখুন বা সার্চ করুন">
-  <button onclick="go()">যান</button>
+<div id="app">
+  <header>
+    <button class="navbtn" id="backBtn" aria-label="পেছনে যান">&#8592;</button>
+    <button class="navbtn" id="homeBtn" aria-label="হোম">&#8962;</button>
+    <span class="brand">SG</span>
+    <input id="addressBar" type="text" placeholder="সার্চ করুন বা ঠিকানা লিখুন" autocomplete="off">
+    <button id="goBtn">যান</button>
+  </header>
+  <main>
+    <section id="homeScreen">
+      <div class="home-title">SG Browser</div>
+      <div class="search-box">
+        <input id="homeSearchInput" type="text" placeholder="সার্চ করুন বা ঠিকানা লিখুন" autocomplete="off">
+        <button id="homeSearchBtn">সার্চ করুন</button>
+      </div>
+      <div class="tiles">
+        <button class="tile" data-url="https://html.duckduckgo.com/html/?q=news"><span class="tile-icon">খ</span>খবর</button>
+        <button class="tile" data-url="https://html.duckduckgo.com/html/?q=weather"><span class="tile-icon">আ</span>আবহাওয়া</button>
+        <button class="tile" data-url="https://html.duckduckgo.com/html/?q=wikipedia"><span class="tile-icon">উ</span>উইকিপিডিয়া</button>
+        <button class="tile" data-url="https://html.duckduckgo.com/html/?q=youtube"><span class="tile-icon">ভি</span>ভিডিও</button>
+      </div>
+    </section>
+    <section id="resultsScreen">
+      <iframe id="resultFrame" title="ব্রাউজার ফলাফল"></iframe>
+    </section>
+  </main>
 </div>
-<div class="nav">
-  <button onclick="frame.history.back()">পিছনে</button>
-  <button onclick="goHome()">হোম</button>
-</div>
-<iframe id="frame" name="frame" src="https://www.google.com/webhp?igu=1"></iframe>
 <script>
-function isURL(s) {
-  return /^https?:\/\//i.test(s) || /^[\w-]+\.[a-z]{2,}(\/\S*)?$/i.test(s);
-}
-function go() {
-  var v = document.getElementById("addr").value.trim();
-  if (!v) return;
-  var url;
-  if (isURL(v)) {
-    url = /^https?:\/\//i.test(v) ? v : "https://" + v;
-  } else {
-    url = "https://www.google.com/search?igu=1&q=" + encodeURIComponent(v);
+  var homeScreen = document.getElementById("homeScreen");
+  var resultsScreen = document.getElementById("resultsScreen");
+  var resultFrame = document.getElementById("resultFrame");
+  var addressBar = document.getElementById("addressBar");
+  var homeSearchInput = document.getElementById("homeSearchInput");
+  var history = [];
+
+  function looksLikeUrl(text) {
+    var t = text.trim();
+    if (/^https?:\/\//i.test(t)) return true;
+    if (/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/.*)?$/i.test(t) && t.indexOf(" ") === -1) return true;
+    return false;
   }
-  document.getElementById("frame").src = url;
-}
-function goHome() {
-  document.getElementById("frame").src = "https://www.google.com/webhp?igu=1";
-  document.getElementById("addr").value = "";
-}
+
+  function resolveUrl(text) {
+    var t = text.trim();
+    if (!t) return null;
+    if (looksLikeUrl(t)) {
+      return /^https?:\/\//i.test(t) ? t : "https://" + t;
+    }
+    return "https://html.duckduckgo.com/html/?q=" + encodeURIComponent(t);
+  }
+
+  function openUrl(url, push) {
+    if (!url) return;
+    if (push !== false) history.push(url);
+    resultFrame.src = url;
+    homeScreen.style.display = "none";
+    resultsScreen.style.display = "block";
+    addressBar.value = url;
+  }
+
+  function goHome() {
+    resultsScreen.style.display = "none";
+    homeScreen.style.display = "flex";
+    addressBar.value = "";
+    homeSearchInput.value = "";
+    homeSearchInput.focus();
+  }
+
+  document.getElementById("goBtn").addEventListener("click", function () {
+    var url = resolveUrl(addressBar.value);
+    if (url) openUrl(url, true);
+  });
+  addressBar.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      var url = resolveUrl(addressBar.value);
+      if (url) openUrl(url, true);
+    }
+  });
+
+  document.getElementById("homeSearchBtn").addEventListener("click", function () {
+    var url = resolveUrl(homeSearchInput.value);
+    if (url) openUrl(url, true);
+  });
+  homeSearchInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      var url = resolveUrl(homeSearchInput.value);
+      if (url) openUrl(url, true);
+    }
+  });
+
+  var tiles = document.querySelectorAll(".tile");
+  for (var i = 0; i < tiles.length; i++) {
+    tiles[i].addEventListener("click", function () {
+      openUrl(this.getAttribute("data-url"), true);
+    });
+  }
+
+  document.getElementById("homeBtn").addEventListener("click", function () {
+    history = [];
+    goHome();
+  });
+
+  document.getElementById("backBtn").addEventListener("click", function () {
+    if (history.length > 1) {
+      history.pop();
+      var prev = history[history.length - 1];
+      openUrl(prev, false);
+    } else {
+      history = [];
+      goHome();
+    }
+  });
 </script>
 </body>
 </html>
